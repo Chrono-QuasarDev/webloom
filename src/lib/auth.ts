@@ -1,13 +1,19 @@
-import { db } from "#/db";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { organization } from "better-auth/plugins";
+import { emailOTP, organization } from "better-auth/plugins";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
+import { db } from "#/db";
 
 export const auth = betterAuth({
-	emailAndPassword: {
-		enabled: true,
-	},
 	database: drizzleAdapter(db, { provider: "sqlite" }),
-	plugins: [organization(), tanstackStartCookies()],
+	plugins: [
+		emailOTP({
+			async sendVerificationOTP({ email, otp, type }) {
+				console.log({ email, otp, type });
+			},
+			storeOTP: "hashed",
+		}),
+		organization(),
+		tanstackStartCookies(),
+	],
 });
